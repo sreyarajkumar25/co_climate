@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Co-Climate - Forest Restoration & ESG Plantation Dashboard</title>
+    <!-- PWA support: installable on Android/iOS/desktop -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2E7D32">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Main Container -->
+    <div class="app-container">
+
+        <!-- ==========================================
+             1. SIDEBAR NAVIGATION
+             ========================================== -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <a href="#dashboard" class="brand-link">
+                    <i class="bi bi-leaf-fill"></i>
+                    <span>Co-Climate</span>
+                </a>
+                <button class="brand-toggle" onclick="toggleSidebar()">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li class="sidebar-item">
+                    <a href="#dashboard" class="sidebar-link active" onclick="navigate('dashboard')">
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#projects" class="sidebar-link" id="nav-projects" onclick="navigate('projects')">
+                        <i class="bi bi-tree"></i>
+                        <span>Project Details</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#monitoring" class="sidebar-link" id="nav-monitoring" onclick="navigate('monitoring')">
+                        <i class="bi bi-journal-check"></i>
+                        <span>Monitoring</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#milestones" class="sidebar-link" id="nav-milestones" onclick="navigate('milestones')">
+                        <i class="bi bi-flag"></i>
+                        <span>Milestones</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#reports" class="sidebar-link" id="nav-reports" onclick="navigate('reports')">
+                        <i class="bi bi-file-earmark-bar-graph"></i>
+                        <span>Reports</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#alerts" class="sidebar-link" id="nav-alerts" onclick="navigate('alerts')">
+                        <i class="bi bi-bell"></i>
+                        <span>Alerts</span>
+                        <span class="badge bg-danger rounded-pill ms-auto py-1 px-2 d-none" id="sidebar-alert-badge" style="font-size: 10px;">0</span>
+                    </a>
+                </li>
+                <li class="sidebar-item" id="sidebar-admin-link" style="display: none;">
+                    <a href="#users" class="sidebar-link" onclick="navigate('users')">
+                        <i class="bi bi-people-fill"></i>
+                        <span>User Management</span>
+                    </a>
+                </li>
+                <li class="sidebar-item" id="sidebar-settings-link">
+                    <a href="#settings" class="sidebar-link" onclick="navigate('settings')">
+                        <i class="bi bi-gear"></i>
+                        <span>Settings</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link text-danger" onclick="handleLogout()">
+                        <i class="bi bi-box-arrow-right text-danger"></i>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div class="user-profile-widget" data-bs-toggle="dropdown" aria-expanded="false">
+                    <div class="user-avatar" id="nav-avatar">U</div>
+                    <div class="user-info">
+                        <h6 class="user-name" id="nav-username">Loading...</h6>
+                        <p class="user-role" id="nav-userrole">Role</p>
+                    </div>
+                    <i class="bi bi-chevron-up text-white-50" style="font-size: 12px;"></i>
+                </div>
+                <ul class="dropdown-menu dropdown-menu-dark w-100 shadow-lg border-0 mb-2">
+                    <li><a class="dropdown-item py-2" href="#settings" onclick="navigate('settings')"><i class="bi bi-person me-2"></i> Edit Profile</a></li>
+                    <li><hr class="dropdown-divider bg-secondary"></li>
+                    <li><a class="dropdown-item py-2 text-danger" href="#" onclick="handleLogout()"><i class="bi bi-box-arrow-right me-2"></i> Log Out</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- ==========================================
+             2. MAIN WRAPPER (TOP HEADER + MAIN BODY)
+             ========================================== -->
+        <main class="main-wrapper">
+
+            <!-- Top Header Navbar -->
+            <header class="top-header">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn btn-outline-secondary d-lg-none" onclick="toggleSidebar()">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div class="header-title-area">
+                        <h1 id="page-title">Project Dashboard</h1>
+                        <p class="header-subtitle" id="page-subtitle">
+                            <span>No Active Project</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <div id="dashboard-actions" class="d-flex gap-2">
+                        <select class="form-select border-0 bg-light py-2" id="project-filter-dropdown" style="font-weight: 500; font-size: 14px;" onchange="handleProjectSelector(this.value)">
+                            <!-- Populated by JS -->
+                        </select>
+                        <button class="btn btn-light d-flex align-items-center gap-2" style="font-weight: 500; font-size: 14px;">
+                            <i class="bi bi-calendar3"></i> Last 6 Months
+                        </button>
+                    </div>
+                    <div class="position-relative cursor-pointer" onclick="navigate('settings')">
+                        <i class="bi bi-gear-fill fs-5 text-muted"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area Body -->
+            <div class="content-body" id="content-body">
+
+                <!-- ==========================================
+                     A. DASHBOARD VIEW (DEFAULT)
+                     ========================================== -->
+                <section id="view-dashboard" class="app-view">
+                    <!-- Metric Cards row -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-xl-3 col-sm-6">
+                            <div class="card metric-card">
+                                <div class="metric-icon-wrapper">
+                                    <i class="bi bi-tree-fill"></i>
+                                </div>
+                                <div class="metric-info">
+                                    <span class="metric-label">Total Area</span>
+                                    <span class="metric-value" id="stat-area">-</span>
+                                    <span class="metric-trend text-success"><i class="bi bi-graph-up"></i> Forest Cover</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-sm-6">
+                            <div class="card metric-card">
+                                <div class="metric-icon-wrapper">
+                                    <i class="bi bi-flower1"></i>
+                                </div>
+                                <div class="metric-info">
+                                    <span class="metric-label">Live / Dead Trees</span>
+                                    <span class="metric-value" id="stat-trees">-</span>
+                                    <span class="metric-trend text-success"><i class="bi bi-plus-circle"></i> Manual count entry</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-sm-6">
+                            <div class="card metric-card">
+                                <div class="metric-icon-wrapper">
+                                    <i class="bi bi-shield-fill-check"></i>
+                                </div>
+                                <div class="metric-info">
+                                    <span class="metric-label">Survival Rate</span>
+                                    <span class="metric-value" id="stat-survival">-</span>
+                                    <span class="metric-trend text-success"><i class="bi bi-check-circle"></i> Avg Health</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-sm-6">
+                            <div class="card metric-card">
+                                <div class="metric-icon-wrapper">
+                                    <i class="bi bi-calendar-event"></i>
+                                </div>
+                                <div class="metric-info">
+                                    <span class="metric-label">Next Monitoring</span>
+                                    <span class="metric-value" id="stat-next-date">-</span>
+                                    <span class="metric-trend text-warning" id="stat-next-days"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Maps + Charts -->
+                    <div class="row g-4 mb-4">
+                        <!-- Project Overview (Map) -->
+                        <div class="col-lg-7">
+                            <div class="card h-100">
+                                <div class="card-header">
+                                    <span>Project Overview</span>
+                                    <span class="text-muted" style="font-size: 13px;">Live site coordinates with weekly weather insight</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="map-container">
+                                        <iframe id="project-map-frame" src="https://www.google.com/maps?q=12.9716,77.5946&z=10&output=embed" allowfullscreen="" loading="lazy"></iframe>
+                                        <div class="map-overlay">
+                                            <div class="map-overlay-title">Live Pin Locations</div>
+                                            <div class="map-legend-item">
+                                                <div class="legend-color" style="background-color: var(--bs-success);"></div>
+                                                <span id="map-site-status">Site pins update from Project Details</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3 border rounded-3 p-3 bg-light">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <strong>Weekly Weather Forecast</strong>
+                                            <span class="text-muted small" id="forecast-average">Loading...</span>
+                                        </div>
+                                        <div class="d-flex flex-wrap gap-2" id="weather-forecast-tags"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Survival Trend Chart -->
+                        <div class="col-lg-5">
+                            <div class="card h-100">
+                                <div class="card-header">
+                                    <span>Survival Rate Trend</span>
+                                    <i class="bi bi-graph-up text-muted"></i>
+                                </div>
+                                <div class="card-body d-flex align-items-center justify-content-center">
+                                    <div style="width: 100%; height: 300px;">
+                                        <canvas id="survivalChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Milestones, Summary, Field Photos -->
+                    <div class="row g-4">
+                        <!-- Milestones Status -->
+                        <div class="col-xl-4 col-md-6">
+                            <div class="card h-100">
+                                <div class="card-header">
+                                    <span>Milestone Status</span>
+                                    <a href="#milestones" onclick="navigate('milestones')" class="text-decoration-none" style="color: var(--primary-green); font-size: 13px;">Manage</a>
+                                </div>
+                                <div class="card-body">
+                                    <div class="d-flex flex-column gap-3" id="dashboard-milestones">
+                                        <!-- Dynamically generated -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Monitoring Plots Health Summary -->
+                        <div class="col-xl-4 col-md-6">
+                            <div class="card h-100">
+                                <div class="card-header">
+                                    <span>Monitoring Summary</span>
+                                    <i class="bi bi-pie-chart text-muted"></i>
+                                </div>
+                                <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                                    <div style="width: 160px; height: 160px;" class="mb-3 position-relative">
+                                        <canvas id="plotsChart"></canvas>
+                                        <div class="position-absolute top-50 start-50 translate-middle text-center">
+                                            <span class="fs-4 font-weight-bold" style="font-weight: 700;" id="doughnut-center-count">0</span>
+                                            <div class="text-muted" style="font-size: 11px;">Plots</div>
+                                        </div>
+                                    </div>
+                                    <div class="w-100 px-3" id="doughnut-legend-container">
+                                        <!-- Legend list -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Field Photos -->
+                        <div class="col-xl-4">
+                            <div class="card h-100">
+                                <div class="card-header">
+                                    <span>Recent Field Photos</span>
+                                    <a href="#monitoring" onclick="navigate('monitoring')" class="text-decoration-none text-success" style="font-size: 13px;">View All</a>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-2" id="dashboard-photos">
+                                        <!-- Photo templates -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==========================================
+                     B. PROJECTS VIEW
+                     ========================================== -->
+                <section id="view-projects" class="app-view d-none">
+                    <div class="card">
+                        <div class="card-header">
+                            <span>Project Details</span>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <button class="btn btn-primary-green btn-sm" id="btn-add-project" data-bs-toggle="modal" data-bs-target="#modal-project" onclick="prepareProjectModal('add')">
+                                    <i class="bi bi-plus-circle"></i> Create Project
+                                </button>
+                                <button class="btn btn-outline-success btn-sm" id="btn-add-site-from-project" data-bs-toggle="modal" data-bs-target="#modal-site" onclick="prepareSiteModal('add')">
+                                    <i class="bi bi-plus-circle"></i> Add Site
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table custom-table table-hover align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Project Name</th>
+                                            <th>Location</th>
+                                            <th>Area (Acres)</th>
+                                            <th>Start Date</th>
+                                            <th>End Date</th>
+                                            <th>Status</th>
+                                            <th>Manager</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="projects-table-body">
+                                        <!-- Dynamically generated -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==========================================
+                     C. SITES VIEW
+                     ========================================== -->
+                <section id="view-sites" class="app-view d-none">
+                    <div class="card">
+                        <div class="card-header">
+                            <span>Planted Sites Management</span>
+                            <button class="btn btn-primary-green btn-sm" id="btn-add-site" data-bs-toggle="modal" data-bs-target="#modal-site" onclick="prepareSiteModal('add')">
+                                <i class="bi bi-plus-circle"></i> Manage Sites
+                            </button>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table custom-table table-hover align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Site Name</th>
+                                            <th>Associated Project</th>
+                                            <th>Location</th>
+                                            <th>Coordinates (Lat / Long)</th>
+                                            <th>Area (Acres)</th>
+                                            <th>Weather</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="sites-table-body">
+                                        <!-- Dynamically generated -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==========================================
+                     D. MONITORING VIEW
+                     ========================================== -->
+                <section id="view-monitoring" class="app-view d-none">
+                    <div class="card">
+                        <div class="card-header">
+                            <span>Monitoring Records & Field Journals</span>
+                            <button class="btn btn-primary-green btn-sm" id="btn-add-monitoring" data-bs-toggle="modal" data-bs-target="#modal-monitoring" onclick="prepareMonitoringModal('add')">
+                                <i class="bi bi-plus-circle"></i> Add Monitoring Record
+                            </button>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table custom-table table-hover align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Site & Project</th>
+                                            <th>Field Officer</th>
+                                            <th>Survival Rate</th>
+                                            <th>Live / Dead Trees</th>
+                                            <th>Score</th>
+                                            <th>Remarks</th>
+                                            <th>Photo</th>
+                                            <th class="text-end" id="monitoring-actions-header">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="monitoring-table-body">
+                                        <!-- Dynamically generated -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==========================================
+                     E. MILESTONES VIEW
+                     ========================================== -->
+                <section id="view-milestones" class="app-view d-none">
+                    <div class="card">
+                        <div class="card-header">
+                            <span>Project Milestones Tracker</span>
+                            <button class="btn btn-primary-green btn-sm" id="btn-add-milestone" data-bs-toggle="modal" data-bs-target="#modal-milestone" onclick="prepareMilestoneModal('add')">
+                                <i class="bi bi-plus-circle"></i> Add Milestone
+                            </button>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table custom-table table-hover align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Milestone Name</th>
+                                            <th>Project</th>
+                                            <th>Site</th>
+                                            <th>Duration</th>
+                                            <th>Output</th>
+                                            <th>Target Date</th>
+                                            <th>Completion Date</th>
+                                            <th>Status</th>
+                                            <th>Remarks</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="milestones-table-body">
+                                        <!-- Dynamically generated -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==========================================
+                     F. REPORTS GENERATOR VIEW
+                     ========================================== -->
+                <section id="view-reports" class="app-view d-none">
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header">Report Parameters</div>
+                                <div class="card-body">
+                                    <form onsubmit="handleGenerateReport(event)">
+                                        <div class="mb-3">
+                                            <label class="form-label">Report Type</label>
+                                            <select class="form-select" id="report-type" required>
+                                                <option value="Summary">Summary Performance Report</option>
+                                                <option value="Project">Project Registry Report</option>
+                                                <option value="Monitoring">Monitoring & Field Logs Report</option>
+                                                <option value="Milestone">Milestone Timeline Report</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Scope Project</label>
+                                            <select class="form-select" id="report-project" required>
+                                                <!-- Populated by JS -->
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Date Period</label>
+                                            <select class="form-select" id="report-period">
+                                                <option value="30">Last 30 Days</option>
+                                                <option value="180" selected>Last 6 Months</option>
+                                                <option value="365">Last 1 Year</option>
+                                                <option value="all">Lifetime History</option>
+                                            </select>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary-green w-100 justify-content-center mt-3">
+                                            <i class="bi bi-gear-wide-connected"></i> Generate Report
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-8">
+                            <div class="card" id="report-output-card" style="display: none;">
+                                <div class="card-header">
+                                    <span id="report-output-title">Report Title</span>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-outline-success btn-sm" onclick="triggerDownload('csv')">
+                                            <i class="bi bi-filetype-csv"></i> Download CSV
+                                        </button>
+                                        <button class="btn btn-danger btn-sm" onclick="triggerDownload('pdf')">
+                                            <i class="bi bi-filetype-pdf"></i> Download PDF
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div id="report-preview-content" class="bg-light p-4 rounded-3 text-muted" style="font-family: monospace; font-size: 13px; max-height: 400px; overflow-y: auto;">
+                                        <!-- Report preview output goes here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==========================================
+                     G. ESG DOCUMENTS VIEW
+                     ========================================== -->
+                <section id="view-documents" class="app-view d-none">
+                    <div class="row g-4">
+                        <div class="col-lg-4" id="doc-upload-container">
+                            <div class="card">
+                                <div class="card-header">Upload ESG Documents</div>
+                                <div class="card-body">
+                                    <div class="text-center p-4 border border-dashed border-2 rounded-3 bg-light cursor-pointer mb-3" style="border-style: dashed !important; border-color: var(--border-color) !important;">
+                                        <i class="bi bi-cloud-arrow-up fs-1 text-success"></i>
+                                        <h6 class="mt-2 mb-1">Drag and drop file here</h6>
+                                        <p class="text-muted" style="font-size: 11px;">PDF, DOCX, PNG, JPG up to 10MB</p>
+                                        <input type="file" id="esg-file-input" class="d-none" onchange="handleEsgUpload(this)">
+                                        <button type="button" class="btn btn-sm btn-outline-green" onclick="document.getElementById('esg-file-input').click()">Browse Files</button>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Document Title</label>
+                                        <input type="text" class="form-control" id="esg-doc-title" placeholder="ESG Annual Impact Report">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Category</label>
+                                        <select class="form-select" id="esg-doc-category">
+                                            <option value="ESG Compliance">ESG Compliance</option>
+                                            <option value="Carbon Credit Audit">Carbon Credit Audit</option>
+                                            <option value="Plantation Verification">Plantation Verification</option>
+                                            <option value="Forestry Survey">Forestry Survey</option>
+                                        </select>
+                                    </div>
+                                    <button class="btn btn-primary-green w-100 justify-content-center" onclick="submitEsgDoc()">
+                                        <i class="bi bi-file-earmark-plus"></i> Upload Document
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-8" id="doc-list-container">
+                            <div class="card">
+                                <div class="card-header">ESG Archive</div>
+                                <div class="card-body">
+                                    <div id="esg-archive-list">
+                                        <!-- Dynamically generated documents -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==========================================
+                     H. ALERTS VIEW
+                     ========================================== -->
+                <section id="view-alerts" class="app-view d-none">
+                    <div class="card">
+                        <div class="card-header">
+                            <span>System Alerts & Conservation Warning Center</span>
+                            <button class="btn btn-outline-secondary btn-sm" onclick="clearAllAlerts()">Dismiss All Alerts</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex flex-column gap-3" id="alerts-list-container">
+                                <!-- Alerts notifications list -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==========================================
+                     I. SETTINGS VIEW
+                     ========================================== -->
+                <section id="view-settings" class="app-view d-none">
+                    <div class="row g-4">
+                        <div class="col-md-3">
+                            <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                                <button class="nav-link active text-start" id="tab-profile" data-bs-toggle="pill" data-bs-target="#content-profile" type="button" role="tab"><i class="bi bi-person-circle me-2"></i> Profile Details</button>
+                                <button class="nav-link text-start" id="tab-security" data-bs-toggle="pill" data-bs-target="#content-security" type="button" role="tab"><i class="bi bi-shield-lock me-2"></i> Password & Security</button>
+                                <button class="nav-link text-start" id="tab-appearance" data-bs-toggle="pill" data-bs-target="#content-appearance" type="button" role="tab"><i class="bi bi-palette me-2"></i> Theme Settings</button>
+                                <button class="nav-link text-start" id="tab-notifications" data-bs-toggle="pill" data-bs-target="#content-notifications" type="button" role="tab"><i class="bi bi-bell-slash me-2"></i> Notifications</button>
+                            </div>
+                        </div>
+
+                        <div class="col-md-9">
+                            <div class="tab-content card p-4">
+                                <!-- Tab 1: Profile -->
+                                <div class="tab-pane fade show active" id="content-profile" role="tabpanel">
+                                    <h5 class="mb-4 font-weight-bold">Profile Details</h5>
+                                    <form onsubmit="handleSaveProfile(event)">
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Full Name</label>
+                                                <input type="text" class="form-control" id="settings-name" required>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Email Address</label>
+                                                <input type="email" class="form-control" id="settings-email" readonly disabled>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Phone Number</label>
+                                                <input type="text" class="form-control" id="settings-phone" required>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Department</label>
+                                                <input type="text" class="form-control" id="settings-department" readonly disabled>
+                                            </div>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary-green mt-4">Save Changes</button>
+                                    </form>
+                                </div>
+
+                                <!-- Tab 2: Security -->
+                                <div class="tab-pane fade" id="content-security" role="tabpanel">
+                                    <h5 class="mb-4 font-weight-bold">Change Password</h5>
+                                    <form onsubmit="handleSavePassword(event)">
+                                        <div class="mb-3 col-md-6">
+                                            <label class="form-label">Current Password</label>
+                                            <input type="password" class="form-control" id="settings-curr-pass" required>
+                                        </div>
+                                        <div class="mb-3 col-md-6">
+                                            <label class="form-label">New Password</label>
+                                            <input type="password" class="form-control" id="settings-new-pass" required>
+                                        </div>
+                                        <div class="mb-4 col-md-6">
+                                            <label class="form-label">Confirm New Password</label>
+                                            <input type="password" class="form-control" id="settings-confirm-pass" required>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary-green">Update Password</button>
+                                    </form>
+                                </div>
+
+                                <!-- Tab 3: Theme -->
+                                <div class="tab-pane fade" id="content-appearance" role="tabpanel">
+                                    <h5 class="mb-4 font-weight-bold">Theme & Appearance</h5>
+                                    <div class="mb-3">
+                                        <label class="form-label">Dashboard Theme Mode</label>
+                                        <div class="d-flex gap-3 mt-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="theme-radio" id="theme-light" value="light" checked onchange="setTheme(this.value)">
+                                                <label class="form-check-label" for="theme-light">
+                                                    <i class="bi bi-sun-fill me-1"></i> Light Theme
+                                                </label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="theme-radio" id="theme-dark" value="dark" onchange="setTheme(this.value)">
+                                                <label class="form-check-label" for="theme-dark">
+                                                    <i class="bi bi-moon-fill me-1"></i> Dark Theme
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Tab 4: Notifications -->
+                                <div class="tab-pane fade" id="content-notifications" role="tabpanel">
+                                    <h5 class="mb-4 font-weight-bold">Alert Preferences</h5>
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="notify-survival" checked>
+                                        <label class="form-check-label" for="notify-survival">Survival Rate drops below 80% (High Priority Alert)</label>
+                                    </div>
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="notify-monitoring" checked>
+                                        <label class="form-check-label" for="notify-monitoring">Daily reminders for Upcoming Monitoring Site audits</label>
+                                    </div>
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="notify-milestones" checked>
+                                        <label class="form-check-label" for="notify-milestones">Milestone completions and status change reports</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==========================================
+                     J. ADMIN USER MANAGEMENT VIEW
+                     ========================================== -->
+                <section id="view-users" class="app-view d-none">
+                    <div class="card">
+                        <div class="card-header">
+                            <span>User Accounts Console</span>
+                            <button class="btn btn-primary-green btn-sm" data-bs-toggle="modal" data-bs-target="#modal-user" onclick="prepareUserModal('add')">
+                                <i class="bi bi-plus-circle"></i> Create New User
+                            </button>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table custom-table table-hover align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Phone Number</th>
+                                            <th>Role</th>
+                                            <th>Department</th>
+                                            <th>Status</th>
+                                            <th>Created Date</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="users-table-body">
+                                        <!-- Dynamically generated -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- Footer area -->
+            <footer class="app-footer">
+                <span>&copy; <span id="footer-year">2026</span> Co-Climate. All rights reserved.</span>
+                <span>Data updated as of today.</span>
+            </footer>
+
+        </main>
+    </div>
+
+    <!-- ==========================================================================
+         MODALS (CRUD INTERFACES)
+         ========================================================================== -->
+
+    <!-- A. PROJECT CRUD MODAL -->
+    <div class="modal fade" id="modal-project" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <form id="form-project" onsubmit="handleProjectSubmit(event)">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modal-project-title">Add New Project</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="project-id">
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <label class="form-label">Project Name</label>
+                                <input type="text" class="form-control" id="project-name" required placeholder="e.g. Green Valley Restoration">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-control" id="project-desc" rows="3" required placeholder="Project details and sustainability parameters..."></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Location</label>
+                                <input type="text" class="form-control" id="project-location" required placeholder="e.g. Western Ghats, India">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Area Size (Acres)</label>
+                                <input type="number" class="form-control" id="project-area" required placeholder="e.g. 100">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Start Date</label>
+                                <input type="date" class="form-control" id="project-start" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">End Date</label>
+                                <input type="date" class="form-control" id="project-end" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Project Manager</label>
+                                <select class="form-select" id="project-manager" required>
+                                    <!-- Managers List -->
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Status</label>
+                                <select class="form-select" id="project-status" required>
+                                    <option value="active">Active</option>
+                                    <option value="completed">Completed</option>
+                                    <option value="pending">Pending</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary-green">Save Project</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- B. SITE CRUD MODAL -->
+    <div class="modal fade" id="modal-site" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="form-site" onsubmit="handleSiteSubmit(event)">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modal-site-title">Add Planted Site</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="site-id">
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <label class="form-label">Site Name</label>
+                                <input type="text" class="form-control" id="site-name" required placeholder="e.g. North Ridge Zone">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Associated Project</label>
+                                <select class="form-select" id="site-project" required>
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Location Description</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="site-location" required placeholder="e.g. Sector 3, Ridge Range">
+                                    <button type="button" class="btn btn-outline-secondary" onclick="findCoordinatesFromLocationName()" title="Look up coordinates for this place name via OpenStreetMap">
+                                        <i class="bi bi-search"></i> Find Coordinates
+                                    </button>
+                                </div>
+                                <div class="form-text" id="site-geocode-status"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Latitude</label>
+                                <input type="number" step="any" class="form-control" id="site-lat" required placeholder="e.g. 10.7854" oninput="previewSiteWeather()">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Longitude</label>
+                                <input type="number" step="any" class="form-control" id="site-long" required placeholder="e.g. 76.5482" oninput="previewSiteWeather()">
+                            </div>
+                            <div class="col-md-12">
+                                <button type="button" class="btn btn-outline-success btn-sm" onclick="useMyLocationForSite()">
+                                    <i class="bi bi-geo-alt"></i> Use My Current Location
+                                </button>
+                                <div class="form-text" id="site-location-status"></div>
+                            </div>
+                            <div class="col-md-12" id="site-weather-preview-wrapper" style="display:none;">
+                                <div class="alert alert-light border py-2 px-3 mb-0 small" id="site-weather-preview"></div>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Area Cover (Acres)</label>
+                                <input type="number" class="form-control" id="site-area" required placeholder="e.g. 25">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary-green">Save Site</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- C. MONITORING CRUD MODAL -->
+    <div class="modal fade" id="modal-monitoring" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <form id="form-monitoring" onsubmit="handleMonitoringSubmit(event)">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modal-monitoring-title">Add Monitoring Entry</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="monitoring-id">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Monitoring Date</label>
+                                <input type="date" class="form-control" id="monitoring-date" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Field Officer Name</label>
+                                <input type="text" class="form-control" id="monitoring-officer" readonly disabled>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Planted Site</label>
+                                <select class="form-select" id="monitoring-site" required>
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Associated Project</label>
+                                <input type="text" class="form-control" id="monitoring-project-display" readonly disabled placeholder="Auto selected via site">
+                                <input type="hidden" id="monitoring-project-id">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Survival Rate (%)</label>
+                                <input type="number" class="form-control" id="monitoring-survival" min="0" max="100" required placeholder="e.g. 85">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Trees Count (Alive)</label>
+                                <input type="number" class="form-control" id="monitoring-trees" min="0" required placeholder="e.g. 2400">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Dead Trees Count</label>
+                                <input type="number" class="form-control" id="monitoring-dead-trees" min="0" placeholder="e.g. 120">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Admin Score</label>
+                                <input type="number" class="form-control" id="monitoring-score" min="0" max="100" placeholder="e.g. 91">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Field Remarks</label>
+                                <textarea class="form-control" id="monitoring-remarks" rows="2" placeholder="Healthy growth, saplings checked..."></textarea>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Upload Field Photo</label>
+                                <div class="input-group">
+                                    <input type="file" class="form-control" id="monitoring-photo-input" accept="image/*" onchange="previewFieldImage(this)">
+                                </div>
+                                <div class="mt-2 text-center d-none" id="monitoring-img-preview-container">
+                                    <img src="" id="monitoring-img-preview" class="rounded border" style="max-height: 120px; object-fit: cover;">
+                                </div>
+
+                                <div class="mt-3">
+                                    <div class="text-muted small fw-semibold">OR</div>
+                                    <div class="mt-2 fw-semibold">📸 Capture Live Photo</div>
+                                    <button type="button" class="btn btn-outline-success btn-sm mt-2" onclick="openMonitoringCamera()">Open Camera</button>
+
+                                    <div class="mt-3 d-none" id="monitoring-camera-preview-wrapper">
+                                        <video id="monitoring-camera-preview" autoplay playsinline muted class="w-100 rounded border" style="max-height: 220px; object-fit: cover; background: #000;"></video>
+                                        <div class="mt-2 d-flex flex-wrap gap-2">
+                                            <button type="button" class="btn btn-sm btn-primary-green" onclick="captureMonitoringPhoto()">Capture Photo</button>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="monitoring-retake-btn" onclick="retakeMonitoringPhoto()">Retake Photo</button>
+                                            <button type="button" class="btn btn-sm btn-outline-success d-none" id="monitoring-use-btn" onclick="useMonitoringCapturedPhoto()">Use Photo</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-3 text-center d-none" id="monitoring-captured-preview-container">
+                                        <img src="" id="monitoring-captured-preview" class="rounded border" style="max-height: 120px; object-fit: cover;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary-green">Save Entry</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- D. MILESTONE CRUD MODAL -->
+    <div class="modal fade" id="modal-milestone" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="form-milestone" onsubmit="handleMilestoneSubmit(event)">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modal-milestone-title">Add Milestone</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="milestone-id">
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <label class="form-label">Milestone Title</label>
+                                <input type="text" class="form-control" id="milestone-name" required placeholder="e.g. 6-Month Survival Check">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Project</label>
+                                <select class="form-select" id="milestone-project" required>
+                                    <!-- List projects -->
+                                </select>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Site Name</label>
+                                <select class="form-select" id="milestone-site" required>
+                                    <option value="">-- Select Site --</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Duration</label>
+                                <select class="form-select" id="milestone-duration" required>
+                                    <option value="1 week">1 Week</option>
+                                    <option value="2 weeks">2 Weeks</option>
+                                    <option value="1 month">1 Month</option>
+                                    <option value="2 months">2 Months</option>
+                                    <option value="3 months">3 Months</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Output Type</label>
+                                <select class="form-select" id="milestone-output-type" required>
+                                    <option value="text">Text</option>
+                                    <option value="image">Image</option>
+                                    <option value="video">Video</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Target Date</label>
+                                <input type="date" class="form-control" id="milestone-target" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Completion Date</label>
+                                <input type="date" class="form-control" id="milestone-completion">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Status</label>
+                                <select class="form-select" id="milestone-status" required>
+                                    <option value="upcoming">Upcoming</option>
+                                    <option value="in_progress">In Progress</option>
+                                    <option value="completed">Completed</option>
+                                </select>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Remarks</label>
+                                <input type="text" class="form-control" id="milestone-remarks" placeholder="Notes...">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary-green">Save Milestone</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- E. USER MANAGEMENT CRUD MODAL -->
+    <div class="modal fade" id="modal-user" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="form-user" onsubmit="handleUserSubmit(event)">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modal-user-title">Create New User</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="user-id">
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="user-mgt-name" required placeholder="e.g. John Doe">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" class="form-control" id="user-mgt-email" required placeholder="e.g. user@coclimate.org">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label" id="user-mgt-pass-label">Password</label>
+                                <input type="password" class="form-control" id="user-mgt-pass" required placeholder="Minimum 6 characters">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Phone Number</label>
+                                <input type="text" class="form-control" id="user-mgt-phone" required placeholder="e.g. +91 90000 12345">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Role</label>
+                                <select class="form-select" id="user-mgt-role" required>
+                                    <option value="admin">Admin</option>
+                                    <option value="manager">Project Manager</option>
+                                    <option value="field_officer">Field Officer</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Department</label>
+                                <input type="text" class="form-control" id="user-mgt-dept" required placeholder="e.g. Afforestation Branch">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Status</label>
+                                <select class="form-select" id="user-mgt-status" required>
+                                    <option value="active">Active</option>
+                                    <option value="suspended">Suspended</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary-green">Save User</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Application Logic & Mock DB Controllers -->
+    <script src="js/app.js"></script>
+
+    <!-- PWA: register service worker for installability + offline app shell -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(err => {
+                    console.warn('Service worker registration failed:', err);
+                });
+            });
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+package-lock.json.bak
+
+# Environment variables / secrets — never commit real credentials
+backend/.env
+
+# OS junk files
+.DS_Store
+__MACOSX/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor folders
+.vscode/
+.idea/
